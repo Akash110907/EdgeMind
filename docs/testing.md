@@ -22,6 +22,7 @@ If script activation is restricted by PowerShell, invoke the environment's Pytho
 
 - Rule-based chatbot: greeting, name, time/date formatting, help, goodbye, thanks, fallback, and invalid input type.
 - ESP32 HTTP client: successful health check and text request, request failures, and invalid JSON responses.
+- Laptop receiver API: health endpoint, valid firmware result payload, latest-result retrieval, non-JSON rejection, and missing-field validation.
 
 The ESP32 client tests mock HTTP responses. They verify laptop-side request construction and error handling only; they do not prove that an ESP32-S3 is connected or that firmware endpoints exist.
 
