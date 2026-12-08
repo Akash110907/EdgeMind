@@ -1,96 +1,92 @@
-# EdgeMind — ESP32-S3 Edge Processing Prototype
+# EdgeMind — ESP32-S3 On-Chip Edge AI Processing
 
-Vishvakarma Awards 2026–27 submission · App ID: **VK26-IITI-AHM-0463**
+Vishvakarma Awards 2026–27 · Application ID: **VK26-IITI-AHM-0463**
 
 **Team:** Akash S · Pranov Bhalaji AV · SenthilKumaran J
 
-## Overview
+## Project status
 
-EdgeMind is a planned ESP32-S3 device for on-device audio analysis. The current firmware is an early prototype: it captures audio, applies a simple amplitude threshold, and sends a status string to a configured HTTP endpoint over Wi-Fi.
+EdgeMind is being developed as an ESP32-S3 audio-event processing prototype. The current firmware captures I2S audio, applies an amplitude-threshold placeholder and sends a status result to a configured HTTP receiver.
 
-**Important status note:** the current `runInference()` function is an amplitude-threshold placeholder. It is **not machine-learning inference**, does not classify sound events, and must not be presented as a trained TinyML model. Phone/laptop-to-device text or voice input is not implemented. Physical hardware and end-to-end operation are not claimed as verified.
+**The current firmware is not performing machine-learning inference.** There is no trained audio classifier, TensorFlow Lite model, TensorFlow Lite Micro runtime, physical hardware validation or measured model accuracy in this repository yet. The laptop Streamlit interface is a deterministic rule-based demonstration, not a generative AI assistant.
 
-## Current and planned data flow
-
-```text
-CURRENT
-Microphone -> ESP32-S3 audio capture -> amplitude threshold
-          -> "sound_detected" / "silence" -> HTTP POST to receiver
-
-PLANNED (not implemented)
-Laptop/phone input -> ESP32-S3 -> on-device TinyML model
-                    -> prediction returned to application
-```
-
-## Software development status
-
-The repository contains:
-- A Streamlit laptop-side chat demonstration with a deterministic rule-based response engine.
-- A Flask receiver for firmware result posts.
-- A Python HTTP client helper for a future device endpoint.
-- WAV metadata manifest and validation tools in `software/dataset_tools/`.
-- Unit tests and GitHub Actions CI.
-- Architecture, model-development, pre-hardware and hardware-integration planning documents.
-
-A trained audio classifier, MFCC pipeline, TensorFlow Lite model, TensorFlow Lite Micro deployment and physical ESP32-S3 validation are **not yet implemented**.
-
-## Repository layout
+## Repository structure
 
 ```text
-firmware/EdgeMind_ESP32S3/
-software/chatbot/
-software/dataset_tools/
-model/
-data/audio/
-tests/
-docs/
+EdgeMind/
+├── software/
+│   ├── chatbot/
+│   │   ├── app.py
+│   │   ├── app_backup.py
+│   │   ├── chatbot_engine.py
+│   │   ├── esp32_client.py
+│   │   ├── esp32_receiver.py
+│   │   └── requirements.txt
+│   ├── ai_model/
+│   │   ├── dataset/
+│   │   ├── training/
+│   │   └── trained_model/
+│   ├── preprocessing/
+│   │   ├── audio_processing.py
+│   │   └── feature_extraction.py
+│   ├── dataset_tools/
+│   └── firmware/
+│       └── EdgeMind_ESP32/
+│           ├── README.md
+│           └── model_data.h.example
+├── firmware/
+│   └── EdgeMind_ESP32S3/
+│       └── EdgeMind_ESP32S3.ino   # canonical starter sketch
+├── documentation/
+│   ├── architecture.md
+│   ├── software_design.md
+│   └── testing.md
+├── docs/                           # detailed project planning and test docs
+├── tests/
+└── README.md
 ```
 
-## Run the laptop software
+The requested `model.tflite` and generated `model_data.h` are intentionally absent until a real model is trained, evaluated, licensed and converted. The firmware README explains the canonical sketch location; there is not a second divergent firmware copy.
 
-From the repository root in PowerShell:
+## Run the laptop demo (Windows PowerShell)
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.\\.venv\\Scripts\\Activate.ps1
 python -m pip install -r software/chatbot/requirements.txt
 streamlit run software/chatbot/app.py
 ```
 
-Run automated tests:
+Run the test suite:
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-Dataset metadata tools:
+## Dataset metadata tools
 
 ```powershell
 python -m software.dataset_tools.build_manifest data/audio --output artifacts/dataset_manifest.csv
 python -m software.dataset_tools.validate_dataset data/audio
 ```
 
-These dataset tools inspect WAV metadata only. They do not download, record, resample, preprocess, label, train or infer.
+These utilities inspect WAV metadata only. The new preprocessing helpers load mono PCM16 WAV and compute basic RMS/zero-crossing descriptors. Those descriptors are exploratory and are **not** the final model frontend or MFCC pipeline.
 
-## Model-development plan
+## Development rules
 
-The first demonstrator should be a compact audio event classifier, not an unrestricted conversational assistant. Candidate labels and the input contract remain provisional until approved by the team. See [model development guidance](model/README.md) and [the draft model specification](docs/model-development-spec.md).
+1. Freeze the audio-event task and class labels with the team.
+2. Record dataset source, license, provenance and source-aware train/validation/test split.
+3. Define the exact model sample rate, windowing, feature tensor, quantization and output labels.
+4. Train and evaluate a compact model before exporting it.
+5. Reproduce the exact frontend on the ESP32-S3 and integrate a compatible TinyML runtime.
+6. Measure latency, RAM, flash use and held-out performance on the actual board.
+7. Mark a feature complete only after its test passes; hardware claims require physical testing.
 
-Do not make safety-critical claims based on classifier output. Evaluation must include per-class precision/recall, confusion matrix and false-trigger behavior. Desktop model results and actual board measurements must be reported separately.
+See [architecture](documentation/architecture.md), [software design](documentation/software_design.md), [testing](documentation/testing.md), [development roadmap](docs/development-roadmap.md), and [model guidance](model/README.md).
 
 ## Security and data handling
 
-- Keep credentials in local, ignored configuration files; never commit real passwords or tokens.
-- Do not commit private recordings or model binaries without documented permission, provenance and review.
-- The prototype HTTP receiver is plain HTTP and should only be used on a trusted local network.
-- See [SECURITY.md](SECURITY.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Current limitations
-
-- The chatbot is rule-based, not generative AI.
-- Firmware inference is an amplitude threshold, not TinyML.
-- The laptop-to-device `/infer` path is not implemented by the current firmware.
-- No physical microphone, Wi-Fi, latency, RAM, flash or model-accuracy test is claimed.
-- Candidate sound classes and model settings still require team approval.
-
-See the [development roadmap](docs/development-roadmap.md), [software architecture](docs/software-architecture.md), [pre-hardware checklist](docs/pre-hardware-checklist.md), [hardware integration test plan](docs/hardware-integration-test-plan.md), and [testing guide](docs/testing.md).
+- Keep credentials in ignored local files; never commit passwords or tokens.
+- Do not publish recordings without redistribution rights and appropriate consent.
+- The current HTTP receiver is intended only for a trusted local network.
+- Review `SECURITY.md` and `CONTRIBUTING.md` before contributing.
