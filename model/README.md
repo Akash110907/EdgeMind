@@ -1,26 +1,56 @@
-# Model integration notes
+# EdgeMind audio-model development
 
-## Current state
+## Current status
 
-No model asset is checked into this folder yet. The firmware's current `runInference()` function is an amplitude-threshold placeholder, not TensorFlow Lite Micro (TFLM) inference. Do not treat `sound_detected` / `silence` as ML predictions.
+There is no trained model asset in this repository. Firmware `runInference()` is currently an amplitude-threshold placeholder, not ML inference. The scripts in `software/dataset_tools/` prepare and validate WAV metadata only; they do not train a model.
 
-## Choosing the model
+## Dataset layout
 
-The TensorFlow Lite Micro `micro_speech` example is a small **keyword-spotting** demo, commonly trained for “yes” and “no” with “unknown” and “silence” handling. It is useful for validating a keyword-spotting pipeline, but it is not a defence audio-event classifier for gunshots, artillery, helicopter/rotor noise, or sirens. Those require a model trained and evaluated for the target sound classes.
+Place legally usable, non-sensitive audio recordings in this layout:
 
-Use the model and frontend from the same example/version. The standard micro_speech model does **not** accept arbitrary raw PCM samples as its input; it expects the audio features produced by its matching frontend. A model with a different input tensor shape, quantization, or feature pipeline cannot be substituted without adapting the firmware.
+```text
+data/audio/
+  background_noise/
+    recording_001.wav
+  alarm/
+    recording_002.wav
+  glass_break/
+    recording_003.wav
+```
 
-## Integration checklist
+These are illustrative candidate folders, not an approved final label set. Freeze the task and label definitions with the team before collecting or training data. Keep dataset license, source, attribution and collection notes in a provenance document. Do not commit recordings unless their license permits redistribution and the repository owners approve it.
 
-1. Choose the intended task and label set. For a first smoke test, use the official TensorFlow Lite Micro micro_speech example; for EdgeMind's eventual sound-event task, train/obtain a model for those target classes.
-2. Confirm the model's license, input/output tensor shapes, tensor types, quantization scales/zero-points, required operators, and flash/RAM footprint.
-3. Add the actual converted `.tflite` asset or generated C array/header here. Keep large/generated files and provenance documented; do not create a dummy model or claim an asset is present when it is not.
-4. Integrate a compatible ESP32-S3 TFLM runtime (for example, a maintained Arduino-compatible port) and register every operator required by the selected model.
-5. Implement the **matching audio frontend** (for micro_speech, the expected feature extraction; not direct PCM-to-tensor copying).
-6. Feed the feature tensor, invoke the interpreter, and map the output tensor to documented labels using the model's quantization parameters.
-7. Test with known positive, negative, silence, and noisy recordings. Measure recognition quality, latency, and peak memory on the actual ESP32-S3.
-8. Only mark the model/inference checklist complete after the firmware compiles, runs on hardware, and passes recorded tests.
+## Initial audio format contract (provisional)
 
-## Why the model is not included here yet
+The dataset validator defaults to uncompressed PCM WAV, mono, 16-bit, 16 kHz. Recordings that do not match are reported; the script does not silently resample or rewrite files. Revisit this contract after selecting the model frontend and deployment runtime.
 
-The current repository archive contains no model file. This README intentionally documents the integration contract rather than embedding an unverified or mismatched model. The microphone capture and Wi-Fi POST code should remain unchanged while the inference path is developed and tested separately.
+## Create and validate a manifest
+
+From the repository root:
+
+```powershell
+python -m software.dataset_tools.build_manifest data/audio --output artifacts/dataset_manifest.csv
+python -m software.dataset_tools.validate_dataset data/audio
+```
+
+The manifest records relative path, sample rate, channel count, sample width, frame count and duration. Validation checks WAV metadata only; it does not establish label correctness, representativeness, licensing or suitability for training.
+
+## Leakage-resistant split
+
+Do not randomly split adjacent crops from the same original recording across train and test. Keep source recording/session identities grouped. Add a shared group identifier before splitting when multiple clips originate from one source recording.
+
+## Model selection and embedded integration
+
+1. Freeze task, class labels and operational definition for each label.
+2. Record dataset provenance and a speaker/session/source-aware split.
+3. Establish a reproducible baseline and report per-class precision, recall, F1, confusion matrix and false-trigger rate.
+4. Select a model compatible with ESP32-S3 flash/RAM and a maintained inference runtime.
+5. Confirm exact input tensor shape, data type, quantization, operators and frontend.
+6. Implement matching feature extraction on device. Do not feed raw PCM to a model expecting MFCC or other features.
+7. Measure flash, peak RAM, inference latency and performance on held-out recordings on the actual board.
+
+TensorFlow Lite Micro `micro_speech` is a keyword-spotting example, not a general environmental sound classifier. Do not substitute it for a different task without matching its frontend and labels.
+
+## Generated files
+
+Keep model binaries, datasets and generated headers out of Git by default. Add a model asset only with documented provenance, license, evaluation metrics and a reproducible conversion procedure.
