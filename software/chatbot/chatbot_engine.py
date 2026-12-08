@@ -18,7 +18,7 @@ def chatbot_response(text: str) -> str:
         return "Hello! I am EdgeMind. How can I help you?"
 
     if "your name" in normalized:
-        return "I am EdgeMind, your offline assistant."
+        return "I am the EdgeMind local demo."
 
     if "time" in words:
         return "Current time: " + datetime.now().strftime("%H:%M:%S")
@@ -44,6 +44,6 @@ def chatbot_response(text: str) -> str:
         return "You're welcome! Happy to help."
 
     return (
-        "I don't understand that command yet. "
-        "My intelligence is still under development."
+        "That command is not supported by this rule-based demo yet. "
+        "Generative AI and TinyML are not integrated."
     )
