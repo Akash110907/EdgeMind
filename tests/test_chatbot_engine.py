@@ -42,7 +42,7 @@ class ChatbotResponseTests(unittest.TestCase):
         )
 
     def test_thanks_command(self):
-        self.assertEqual(chatbot_response("thanks"), "You're welcome! Happy to help.")
+        self.assertEqual(chatbot_response("thank you"), "You're welcome! Happy to help.")
 
     def test_unknown_command(self):
         self.assertIn("still under development", chatbot_response("explain quantum physics"))
