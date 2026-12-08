@@ -1,0 +1,6 @@
+// EdgeMind model header template.
+// This is NOT a trained model and contains no model bytes.
+// Generate model_data.h from a reviewed, licensed .tflite export only.
+#pragma once
+
+// TODO: replace with generated model bytes and documented model metadata.
