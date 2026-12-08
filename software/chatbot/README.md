@@ -1,55 +1,71 @@
-# EdgeMind Python Chatbot
+# EdgeMind Python Software
 
-This folder contains the current laptop-side Streamlit chat interface and the HTTP client helper intended for later ESP32-S3 integration.
+Laptop-side Streamlit demo and HTTP utilities for the EdgeMind ESP32-S3 prototype.
 
-## Current implementation
+## What is implemented
 
-- `app.py`: Streamlit chat UI with a small rule-based response function.
-- `app_backup.py`: earlier backup of the chat interface.
-- `esp32_client.py`: HTTP helper functions that call `GET /health` and `POST /infer` on a device URL.
+- `app.py`: Streamlit chat UI.
+- `chatbot_engine.py`: deterministic rule-based command responses; **not** a generative model.
+- `esp32_client.py`: HTTP client for a future device-hosted `GET /health` and `POST /infer` API.
+- `esp32_receiver.py`: Flask laptop receiver for firmware `POST /result`, plus `GET /health` and `GET /latest`.
 - `requirements.txt`: Python runtime dependencies.
 
-## Setup (Windows PowerShell)
+## Windows setup
 
-From the repository root:
+Run from the repository root:
 
 ```powershell
-py -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r software/chatbot/requirements.txt
-streamlit run software/chatbot/app.py
 ```
 
-If PowerShell blocks virtual-environment activation, use the environment's Python directly:
+If activation is blocked:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r software/chatbot/requirements.txt
 .\.venv\Scripts\python.exe -m streamlit run software/chatbot/app.py
 ```
 
-## Current limitations
+## Run the UI
 
-- The response engine is rule-based; it is not a generative language model.
-- The chat interface does not currently invoke an on-device AI model.
-- `esp32_client.py` expects `/health` and `/infer` endpoints. The checked-in ESP32 firmware does not currently implement those endpoints; it currently sends a result to the configured server's `/result` endpoint.
-- Physical-device communication has not been verified as part of this Python package.
+```powershell
+streamlit run software/chatbot/app.py
+```
 
-Do not describe these planned integrations as completed until they have been implemented and tested.
+## Run the laptop result receiver
 
-## Laptop-side ESP32 result receiver
-
-The firmware currently sends `POST /result` requests to the laptop. The receiver now provides that endpoint:
+In a second terminal:
 
 ```powershell
 python software/chatbot/esp32_receiver.py
 ```
 
-The server listens on port `5000` on the laptop. Configure the firmware's local `secrets.h` with the laptop's LAN IP, for example `http://192.168.1.20:5000/result`. The laptop and ESP32 must be on the same trusted Wi-Fi network. Do not expose this development server to the public internet.
+The receiver listens on port 5000. Configure the firmware's local, untracked `secrets.h` with a URL such as `http://LAPTOP_LAN_IP:5000/result`. The laptop and ESP32 must be on the same trusted LAN. The development server uses plain HTTP; do not expose it to the public internet.
 
-Available routes:
-- `GET /health`: receiver health.
-- `POST /result`: accept the firmware JSON payload containing `device` and `result`.
-- `GET /latest`: retrieve the latest in-memory result.
+Routes:
+- `GET /health` — receiver status.
+- `POST /result` — accepts JSON with non-empty `device` and `result` strings.
+- `GET /latest` — latest result held in process memory.
 
-The latest result is held in memory and is lost when the receiver restarts. This receiver handles firmware-to-laptop results; it does not implement the separate laptop-to-device `/infer` request path.
+## API direction and current integration boundary
+
+The checked-in firmware sends results outward to the laptop's `/result` route. The separate `esp32_client.py` calls `/health` and `/infer` on a device URL; the current firmware does not host those routes. The two directions must not be confused.
+
+## Tests
+
+From the repository root:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+The receiver/client tests use mocks or Flask's test client. They do not prove physical Wi-Fi communication or board operation.
+
+## Current limitations
+
+- No generative language model is included.
+- No trained audio model is integrated.
+- No TensorFlow Lite Micro inference is implemented.
+- No actual ESP32-S3 hardware or microphone test is claimed.
