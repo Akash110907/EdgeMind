@@ -1,7 +1,6 @@
 
 import streamlit as st
-from datetime import datetime
-import re
+from chatbot_engine import chatbot_response
 
 # --------------------------------
 # PAGE CONFIGURATION
@@ -19,49 +18,6 @@ st.set_page_config(
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
-
-# --------------------------------
-# CHATBOT RESPONSE ENGINE
-# --------------------------------
-
-def chatbot_response(text):
-
-    text = text.lower().strip()
-    words = set(re.findall(r"\b[\w']+\b", text))
-
-    if words.intersection({"hello", "hi", "hey"}):
-        return "Hello! I am EdgeMind. How can I help you?"
-
-    if "your name" in text:
-        return "I am EdgeMind, your offline assistant."
-
-    if "time" in words:
-        return "Current time: " + datetime.now().strftime("%H:%M:%S")
-
-    if "date" in words:
-        return "Today's date: " + datetime.now().strftime("%d-%m-%Y")
-
-    if "help" in words:
-        return (
-            "Here are some commands you can try:\n"
-            "- Hello\n"
-            "- What is your name?\n"
-            "- What is the time?\n"
-            "- What is the date?\n"
-            "- Help\n"
-            "- Bye"
-        )
-
-    if "bye" in words:
-        return "Goodbye! Thank you for using EdgeMind."
-
-    if "thank" in words:
-        return "You're welcome! Happy to help."
-
-    return (
-        "I don't understand that command yet. "
-        "My intelligence is still under development."
-    )
 
 # --------------------------------
 # SIDEBAR
