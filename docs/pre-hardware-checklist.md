@@ -8,7 +8,7 @@ This checklist contains work that can be completed on a laptop before the ESP32-
 - [ ] Pin and document supported Python versions and dependencies.
 - [ ] Run the full unit-test suite from a clean virtual environment.
 - [ ] Add linting, formatting, and type-checking only after agreeing on tool versions.
-- [ ] Document setup, run, test, and troubleshooting commands for Windows.
+- [x] Document setup, run, test, and troubleshooting commands for Windows in the README and testing guide.
 
 ## Product definition
 - [ ] Freeze the first demonstrator's narrow task and label taxonomy.
