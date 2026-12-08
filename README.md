@@ -42,6 +42,10 @@ PLANNED (not implemented)
 - `WiFi.h` and `HTTPClient.h`
 - TensorFlow Lite Micro (planned; not yet integrated)
 
+## Software development status
+
+The repository includes a laptop-side Streamlit rule-based demo, a Flask receiver for firmware result posts, automated Python tests, and an initial WAV dataset-manifest validator. A trained audio classifier and TensorFlow Lite Micro inference are **not yet implemented**. See [the development roadmap](docs/development-roadmap.md), [model workflow](model/README.md), and [testing guide](docs/testing.md).
+
 ## Repository layout
 
 ```text
@@ -50,6 +54,11 @@ firmware/EdgeMind_ESP32S3/
   secrets.h.example
 model/
   README.md
+  tools/
+    build_manifest.py
+    validate_manifest.py
+tests/
+  ...
 ```
 
 ## Status
