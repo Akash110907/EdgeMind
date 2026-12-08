@@ -32,11 +32,12 @@ EdgeMind/
 │   ├── dataset_tools/
 │   └── firmware/
 │       └── EdgeMind_ESP32/
+│           ├── EdgeMind_ESP32.ino
 │           ├── README.md
 │           └── model_data.h.example
 ├── firmware/
 │   └── EdgeMind_ESP32S3/
-│       └── EdgeMind_ESP32S3.ino   # canonical starter sketch
+│       └── EdgeMind_ESP32S3.ino   # maintained source included by the entry point
 ├── documentation/
 │   ├── architecture.md
 │   ├── software_design.md
@@ -46,7 +47,7 @@ EdgeMind/
 └── README.md
 ```
 
-The requested `model.tflite` and generated `model_data.h` are intentionally absent until a real model is trained, evaluated, licensed and converted. The firmware README explains the canonical sketch location; there is not a second divergent firmware copy.
+The requested `model.tflite` and generated `model_data.h` are intentionally absent until a real model is trained, evaluated, licensed and converted. The requested Arduino sketch path is a forwarding entry point to the maintained source under `firmware/EdgeMind_ESP32S3/`, so there is no second divergent firmware copy. Verify the forwarding include with the ESP32 Arduino toolchain before hardware use.
 
 ## Run the laptop demo (Windows PowerShell)
 
