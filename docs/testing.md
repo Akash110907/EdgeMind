@@ -31,3 +31,5 @@ The ESP32 client tests mock HTTP responses. They verify laptop-side request cons
 GitHub Actions runs the unit-test suite for pushes to `main` and `akash/**` branches and for pull requests targeting `main`.
 
 A green CI run means the Python unit tests passed in the configured GitHub Actions environment. It is not a substitute for board-level tests, model-accuracy evaluation, or offline end-to-end validation.
+
+Dataset tooling currently validates WAV metadata only. It does not resample audio, create train/test splits, extract features, train a classifier, or evaluate a model.
