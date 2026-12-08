@@ -9,7 +9,7 @@ This roadmap is based on the current repository contents. It is a planning docum
 - [ ] Install `software/chatbot/requirements.txt`.
 - [ ] Launch the Streamlit application.
 - [ ] Record Python and package versions used for a successful run.
-- [ ] Add automated tests for the response engine and HTTP client.
+- [x] Add automated tests for the response engine, HTTP client, receiver and dataset metadata tools. GitHub Actions passed for the consolidated PR head before this cleanup update.
 
 ## Phase 2 — Define the software interface
 
