@@ -16,10 +16,10 @@ class ChatbotResponseTests(unittest.TestCase):
             "Hello! I am EdgeMind. How can I help you?",
         )
 
-    def test_name_command(self):
+    def test_name_command_describes_local_demo(self):
         self.assertEqual(
             chatbot_response("What is your name?"),
-            "I am EdgeMind, your offline assistant.",
+            "I am the EdgeMind local demo.",
         )
 
     def test_time_command_uses_clock(self):
@@ -37,15 +37,16 @@ class ChatbotResponseTests(unittest.TestCase):
 
     def test_bye_command(self):
         self.assertEqual(
-            chatbot_response("bye"),
-            "Goodbye! Thank you for using EdgeMind.",
+            chatbot_response("bye"), "Goodbye! Thank you for using EdgeMind."
         )
 
     def test_thanks_command(self):
         self.assertEqual(chatbot_response("thank you"), "You're welcome! Happy to help.")
 
-    def test_unknown_command(self):
-        self.assertIn("still under development", chatbot_response("explain quantum physics"))
+    def test_unknown_command_states_limitation(self):
+        answer = chatbot_response("explain quantum physics")
+        self.assertIn("rule-based demo", answer)
+        self.assertIn("TinyML are not integrated", answer)
 
     def test_non_string_input_is_rejected(self):
         with self.assertRaises(TypeError):
