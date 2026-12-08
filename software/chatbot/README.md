@@ -36,3 +36,20 @@ If PowerShell blocks virtual-environment activation, use the environment's Pytho
 - Physical-device communication has not been verified as part of this Python package.
 
 Do not describe these planned integrations as completed until they have been implemented and tested.
+
+## Laptop-side ESP32 result receiver
+
+The firmware currently sends `POST /result` requests to the laptop. The receiver now provides that endpoint:
+
+```powershell
+python software/chatbot/esp32_receiver.py
+```
+
+The server listens on port `5000` on the laptop. Configure the firmware's local `secrets.h` with the laptop's LAN IP, for example `http://192.168.1.20:5000/result`. The laptop and ESP32 must be on the same trusted Wi-Fi network. Do not expose this development server to the public internet.
+
+Available routes:
+- `GET /health`: receiver health.
+- `POST /result`: accept the firmware JSON payload containing `device` and `result`.
+- `GET /latest`: retrieve the latest in-memory result.
+
+The latest result is held in memory and is lost when the receiver restarts. This receiver handles firmware-to-laptop results; it does not implement the separate laptop-to-device `/infer` request path.
