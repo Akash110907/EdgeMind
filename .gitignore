@@ -226,3 +226,27 @@ secrets.h
 *.bin
 build/
 .vscode/
+
+# EdgeMind local development files
+/.venv_mfcc/
+/firmware/EdgeMind_IDF/.venv_mfcc/
+/firmware/EdgeMind_IDF/managed_components/
+/firmware/EdgeMind_IDF/sdkconfig
+/firmware/EdgeMind_IDF/sdkconfig.old
+/firmware/EdgeMind_IDF/*.npy
+/firmware/EdgeMind_IDF/esp32_mfcc_output.txt
+/components/
+
+# Temporary backups
+**/*backup*
+**/*before_new_model*
+
+# Local generated datasets and archives
+/software/new_idea/edgemind_dataset*.zip
+/software/new_idea/edgemind_reference_mfcc.npy
+
+# Empty or obsolete development folders
+/software/ai_model/
+/software/new_idea/core/qa_engine.py
+/software/new_idea/dataset/
+/software/new_idea/edgemind_upload/
